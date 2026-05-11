@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>家庭财务保障规划｜养老教育金</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#f6f8fa;font-family:Microsoft YaHei;padding:15px 12px;}
+.title{font-size:22px;font-weight:bold;text-align:center;color:#0F2848;margin:15px 0 20px;}
+.sub-title{font-size:18px;font-weight:600;margin:20px 0 12px;color:#162b48;border-left:4px solid #162b48;padding-left:10px;}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:16px;}
+.c-title{font-size:16px;font-weight:600;margin-bottom:14px;color:#0F2848;}
+input,select{width:100%;border:1px solid #e5e7eb;border-radius:6px;padding:11px;margin-bottom:10px;font-size:15px;background:#fff;}
+.radio-box{margin-bottom:12px;font-size:15px;}
+.result{background:#f0f5fc;border-radius:12px;padding:18px;margin-bottom:20px;}
+.tip{font-size:13px;color:#666;margin:6px 0;}
+.btn-block{width:100%;padding:10px;border:none;border-radius:6px;font-size:15px;margin:10px 0 0;cursor:pointer;background:#162b48;color:white;font-weight:bold;}
+.flex-row{display:flex;gap:12px;flex-wrap:wrap;}
+.flex-row input{flex:1;min-width:100px;margin-bottom:10px;}
+.tool-wrap{border:1px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:16px;background:#fafbfc;}
+.member-block{border:1px solid #dfe6f0;border-radius:8px;padding:14px;margin-bottom:12px;background:#fff;}
+.group-tip{font-size:13px;color:#999;margin:-8px 0 10px 0;}
+.calc-block{background:#fef8f0;border-radius:10px;padding:15px;margin:12px 0;}
+.item{line-height:1.8;font-size:15px;}
+.sub-item{padding-left:20px;line-height:1.8;font-size:14px;}
+.num{font-weight:bold;color:#162b48;}
+.disclaimer-wrap{border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:0 0 20px 0;background:#fff;}
+.disclaimer-text{font-size:13px;line-height:1.7;color:#444;text-align:center;}
+.btn-save{background:#2c5282;margin-bottom:15px;}
+</style>
+</head>
+<body id="pageWrap">
+
+<div class="disclaimer-wrap">
+  <div class="disclaimer-text">
+    免责声明：本工具仅做家庭财务、养老金、教育金本地测算参考，不构成任何投资投保建议。
+    所有数据仅保存在您手机本地，平台不收集、不存储任何个人隐私信息，可放心填写并转发至自己手机随时查看。
+   版权声明：本工具由公众号 说文谈财 所有，未经授权不得使用。
+  </div>
+</div>
+
+<button class="btn-block btn-save" onclick="savePageScreenshot()">📷 生成并保存测算截图</button>
+
+<div class="title">家庭财务综合规划｜保障社保养老教育金</div>
+
+<div class="sub-title">一、家庭身份类型</div>
+<div class="card">
+  <div class="radio-box">
+    <label><input type="radio" name="userType" value="entre"> 企业家/企业主</label>
+    <label style="margin-left:20px;"><input type="radio" name="userType" value="normal" checked> 普通中产家庭</label>
+  </div>
+</div>
+
+<div class="sub-title">二、家庭基本信息</div>
+<div class="card">
+  <div class="c-title">👨 父亲 出生年月 & 年收入（万元）</div>
+  <div class="flex-row">
+    <input type="number" id="manBirthYear" placeholder="出生年份（必填）">
+    <input type="number" id="manBirthMonth" placeholder="出生月份">
+    <input type="number" id="manIncome" placeholder="年收入（万元）">
+  </div>
+</div>
+
+<div class="card">
+  <div class="c-title">👩 母亲 出生年月 & 年收入（万元）</div>
+  <div class="flex-row">
+    <input type="number" id="wifeBirthYear" placeholder="出生年份（必填）">
+    <input type="number" id="wifeBirthMonth" placeholder="出生月份">
+    <input type="number" id="wifeIncome" placeholder="年收入（万元）">
+  </div>
+</div>
+
+<div class="card">
+  <div class="c-title">👶 家庭子女数量（手动填写）</div>
+  <input type="number" id="kidTotalNum" placeholder="请输入子女总人数">
+  <button class="btn-block" onclick="autoCreateKidAll()">生成子女录入项</button>
+  <div id="kidBaseContainer"></div>
+</div>
+
+<div class="sub-title">三、已有保障 & 养老储备</div>
+<div class="card">
+  <div class="c-title">👨 父亲 已有保障（万元）</div>
+  <div class="flex-row">
+    <input type="number" placeholder="已有重疾保额" id="manHasCritical">
+    <input type="number" placeholder="已有寿险保额" id="manHasLife">
+  </div>
+  <div class="flex-row">
+    <input type="number" placeholder="已有医疗险保额" id="manHasMed">
+    <input type="number" placeholder="已有意外险保额" id="manHasAcc">
+  </div>
+  <div class="flex-row" style="margin-top:10px;">
+    <input type="number" placeholder="个人养老储备（万元）" id="manHasPension">
+  </div>
+</div>
+
+<div class="card">
+  <div class="c-title">👩 母亲 已有保障（万元）</div>
+  <div class="flex-row">
+    <input type="number" placeholder="已有重疾保额" id="wifeHasCritical">
+    <input type="number" placeholder="已有寿险保额" id="wifeHasLife">
+  </div>
+  <div class="flex-row">
+    <input type="number" placeholder="已有医疗险保额" id="wifeHasMed">
+    <input type="number" placeholder="已有意外险保额" id="wifeHasAcc">
+  </div>
+  <div class="flex-row" style="margin-top:10px;">
+    <input type="number" placeholder="个人养老储备（万元）" id="wifeHasPension">
+  </div>
+</div>
+
+<div class="card">
+  <div class="c-title">👶 子女 已有保障（万元/人）</div>
+  <div class="flex-row">
+    <input type="number" placeholder="子女重疾保额" id="kidHasCritical">
+    <input type="number" placeholder="子女医疗险保额" id="kidHasMed">
+    <input type="number" placeholder="子女意外险保额" id="kidHasAcc">
+  </div>
+</div>
+
+<div class="sub-title">四、社保退休养老金测算</div>
+<div class="tool-wrap">
+  <div class="c-title">父亲参保身份 & 社保参数</div>
+  <select id="manWorkType">
+    <option value="worker">企业职工</option>
+    <option value="flex">灵活就业人员</option>
+    <option value="cadre">机关事业单位干部</option>
+  </select>
+  <div class="flex-row">
+    <input type="number" placeholder="实际已缴费年限" id="manPayYear">
+    <input type="number" placeholder="视同缴费年限" id="manViewYear">
+  </div>
+  <div class="flex-row">
+    <input type="number" placeholder="退休当地社平工资(元/月)" id="manAvgWage">
+    <input type="number" placeholder="平均缴费指数（0.6~3.0）" id="manPayIdx">
+  </div>
+  <input type="number" placeholder="当前个人账户余额(元)" id="manPerAcc">
+</div>
+
+<div class="tool-wrap">
+  <div class="c-title">母亲参保身份 & 社保参数</div>
+  <select id="wifeWorkType">
+    <option value="worker">企业职工</option>
+    <option value="flex">灵活就业人员</option>
+    <option value="cadre">机关事业单位干部</option>
+  </select>
+  <div class="flex-row">
+    <input type="number" placeholder="实际已缴费年限" id="wifePayYear">
+    <input type="number" placeholder="视同缴费年限" id="wifeViewYear">
+  </div>
+  <div class="flex-row">
+    <input type="number" placeholder="退休当地社平工资(元/月)" id="wifeAvgWage">
+    <input type="number" placeholder="平均缴费指数（0.6~3.0）" id="wifePayIdx">
+  </div>
+  <input type="number" placeholder="当前个人账户余额(元)" id="wifePerAcc">
+  <button class="btn-block" onclick="calcRetireAndPension()">📊 计算社保退休 & 养老金</button>
+</div>
+
+<div class="calc-block">
+  <div id="manRetireShow">
+    <div class="item">父亲预计退休：<span class="num" id="manRetireRes">--</span></div>
+    <div class="item">退休年龄：<span class="num" id="manRetireAgeTxt">--</span> 岁</div>
+    <div class="item">当前年龄：<span class="num" id="manCurrAgeTxt">--</span> 岁</div>
+    <div class="item">距离退休年限：<span class="num" id="manToRetireYear">--</span> 年</div>
+    <div class="item">社保预估月退休金：<span class="num" id="manPensionRes">--</span> 元/月</div>
+    <hr style="margin:8px 0;border:0;border-top:1px solid #ddd;">
+  </div>
+  <div id="wifeRetireShow">
+    <div class="item">母亲预计退休：<span class="num" id="wifeRetireRes">--</span></div>
+    <div class="item">退休年龄：<span class="num" id="wifeRetireAgeTxt">--</span> 岁</div>
+    <div class="item">当前年龄：<span class="num" id="wifeCurrAgeTxt">--</span> 岁</div>
+    <div class="item">距离退休年限：<span class="num" id="wifeToRetireYear">--</span> 年</div>
+    <div class="item">社保预估月退休金：<span class="num" id="wifePensionRes">--</span> 元/月</div>
+    <hr style="margin:8px 0;border:0;border-top:1px solid #ddd;">
+  </div>
+</div>
+
+<div class="sub-title">五、子女教育金规划</div>
+<div class="card">
+  <div id="kidEduContainer"></div>
+</div>
+
+<div class="sub-title">六、家庭年度收支 & 资产负债</div>
+<div class="card">
+  <div class="c-title">收入分项（万元/年）</div>
+  <input type="number" placeholder="1. 工资薪金税后收入" id="incSalary">
+  <input type="number" placeholder="2. 企业股权分红收入" id="incBiz">
+  <input type="number" placeholder="3. 理财投资收益" id="incInvest">
+  <input type="number" placeholder="4. 租金被动收入" id="incRent">
+  <input type="number" placeholder="5. 其他额外收入" id="incOther">
+</div>
+
+<div class="card">
+  <div class="c-title">支出分项（万元/年）</div>
+  <input type="number" placeholder="1. 日常家庭生活开支" id="costLiveDaily">
+  <input type="number" placeholder="2. 房贷年度支出" id="costHouseLoan">
+  <input type="number" placeholder="3. 车贷年度支出" id="costCarLoan">
+  <input type="number" placeholder="4. 子女教育年度支出" id="costEdu">
+  <input type="number" placeholder="5. 父母赡养年度支出" id="costParent">
+  <input type="number" placeholder="6. 人情社交及其他支出" id="costOther">
+</div>
+
+<div class="sub-title">七、家庭资产负债明细（万元）</div>
+<div class="card">
+  <div class="c-title">资产分项</div>
+  <input type="number" placeholder="1. 现金及活期存款" id="assetCash">
+  <input type="number" placeholder="2. 理财/基金/定期" id="assetFund">
+  <input type="number" placeholder="3. 房产固定资产" id="assetHouse">
+  <input type="number" placeholder="4. 股权/企业资产" id="assetBiz">
+  <input type="number" placeholder="5. 其他各类资产" id="assetOther">
+</div>
+
+<div class="card">
+  <div class="c-title">负债分项</div>
+  <input type="number" placeholder="1. 房屋剩余贷款" id="debtHouse">
+  <input type="number" placeholder="2. 车辆剩余贷款" id="debtCar">
+  <input type="number" placeholder="3. 企业经营负债" id="debtBiz">
+  <input type="number" placeholder="4. 信用及其他负债" id="debtOther">
+</div>
+
+<div class="sub-title">八、企业资产隔离配置</div>
+<div class="card">
+  <input type="number" placeholder="企业总负债（万元）" id="bizDebt">
+  <input type="number" placeholder="已有隔离资产（万元）" id="hasIsoAsset">
+  <div class="tip">企业家需做债务风险隔离；普通中产无需强制配置</div>
+</div>
+
+<div class="sub-title">九、养老金专属模块（现值录入+退休终值测算）</div>
+<div class="result">
+  <div class="c-title">📌 养老核心参数</div>
+  <div class="flex-row">
+    <input type="number" id="manTargetPensionMonth" placeholder="父亲目标月退休金(元/月·当前现值)">
+    <input type="number" id="wifeTargetPensionMonth" placeholder="母亲目标月退休金(元/月·当前现值)">
+  </div>
+  <div class="flex-row">
+    <input type="number" id="penInvestYear" placeholder="养老金定投年限（年）">
+    <input type="number" id="penYieldRate" placeholder="养老金年化收益率（%）" step="0.1">
+    <input type="number" id="penInflationRate" placeholder="养老金通胀率（%）" step="0.1">
+  </div>
+  <div class="tip">按当前现值录入，自动复利折算到退休时终值；通胀率默认3%可手动修改</div>
+  <button class="btn-block" onclick="calcPensionOnly()">📈 单独计算养老金缺口</button>
+
+  <div style="margin-top:15px;">
+    <div class="item">父亲退休时目标月退休金终值：<span class="num" id="manTargetEndVal">--</span> 元/月</div>
+    <div class="item">母亲退休时目标月退休金终值：<span class="num" id="wifeTargetEndVal">--</span> 元/月</div>
+    <div class="item">父亲社保月退休金：<span class="num" id="manSocVal">--</span> 元/月｜个人每月缺口：<span class="num" id="manMonthGap">--</span> 元/月</div>
+    <div class="item">母亲社保月退休金：<span class="num" id="wifeSocVal">--</span> 元/月｜个人每月缺口：<span class="num" id="wifeMonthGap">--</span> 元/月</div>
+    <div class="item">家庭每月商业养老总缺口：<span class="num" id="needMonthPension">--</span> 元/月｜领取至85岁</div>
+    <div class="item">退休时点养老总缺口本金：<span class="num" id="penNeedTotal">--</span>万元｜已有储备：<span class="num" id="penHasTotal">--</span>万元｜缺口：<span class="num" id="penGapTotal">--</span>万元</div>
+  </div>
+  <div class="calc-block">
+    <div class="item">一次性补足投入（现值）：<span class="num" id="penOneTime">--</span> 万元</div>
+    <div class="item">每年定投金额：<span class="num" id="penYearInv">--</span> 万元/年</div>
+    <div class="item">每月定投金额：<span class="num" id="penMonthInv">--</span> 元/月</div>
+  </div>
+</div>
+
+<div class="sub-title">十、子女教育金规划参数</div>
+<div class="result">
+  <div class="c-title">📌 教育金专属测算参数</div>
+  <div class="flex-row">
+    <input type="number" id="eduInvestYear" placeholder="教育金定投年限（年）">
+    <input type="number" id="eduYieldRate" placeholder="教育金年化收益率（%）" step="0.1">
+    <input type="number" id="eduInflationRate" placeholder="教育通胀率（%）" step="0.1">
+  </div>
+  <div class="tip">仅作用于教育金测算，与养老金参数独立</div>
+  <button class="btn-block" onclick="calcEduOnly()">🎓 单独计算子女教育金</button>
+
+  <div id="kidEduResult" style="margin-top:15px;"></div>
+  <div class="item" style="margin-top:10px;">18岁时点总需求：<span class="num" id="eduNeedTotal">--</span>万元｜已有储备18岁终值：<span class="num" id="eduHasTotal">--</span>万元｜18岁缺口：<span class="num" id="eduGapTotal">--</span>万元</div>
+  <div class="calc-block">
+    <div class="item">一次性补足投入（现值）：<span class="num" id="eduOneTime">--</span> 万元</div>
+    <div class="item">每年定投金额：<span class="num" id="eduYearInv">--</span> 万元/年</div>
+    <div class="item">每月定投金额：<span class="num" id="eduMonthInv">--</span> 元/月</div>
+  </div>
+</div>
+
+<div class="sub-title">十一、综合财务指标 & 保障缺口</div>
+<div class="result">
+  <button class="btn-block" onclick="calcFinanceOnly()">📋 计算财务 & 家庭保障缺口</button>
+
+  <div class="c-title" style="margin-top:15px;">📊 核心财务指标</div>
+  <div class="item">家庭年度税后总收入：<span class="num" id="res_allInc">--</span> 万元</div>
+  <div class="item">家庭年度总支出：<span class="num" id="res_allCost">--</span> 万元</div>
+  <div class="item">年度自由现金流：<span class="num" id="res_freeCash">--</span> 万元</div>
+  <div class="item">家庭总资产：<span class="num" id="res_allAsset">--</span> 万元</div>
+  <div class="item">家庭总负债：<span class="num" id="res_allDebt">--</span> 万元</div>
+  <div class="item">家庭净资产：<span class="num" id="res_netAsset">--</span> 万元</div>
+
+  <div class="c-title" style="margin-top:15px;">🛡️ 家庭保障缺口汇总</div>
+  <div class="item"><b>父亲保障</b></div>
+  <div class="sub-item">重疾｜标准<span class="num" id="manStdCritical">--</span>｜已有<span class="num" id="manHasCriticalShow">--</span>｜缺口<span class="num" id="manGapCritical">--</span></div>
+  <div class="sub-item">寿险｜标准<span class="num" id="manStdLife">--</span>｜已有<span class="num" id="manHasLifeShow">--</span>｜缺口<span class="num" id="manGapLife">--</span></div>
+  <div class="sub-item">医疗｜标准<span class="num" id="manStdMed">--</span>｜已有<span class="num" id="manHasMedShow">--</span>｜缺口<span class="num" id="manGapMed">--</span></div>
+  <div class="sub-item">意外｜标准<span class="num" id="manStdAcc">--</span>｜已有<span class="num" id="manHasAccShow">--</span>｜缺口<span class="num" id="manGapAcc">--</span></div>
+
+  <div class="item"><b>母亲保障</b></div>
+  <div class="sub-item">重疾｜标准<span class="num" id="wifeStdCritical">--</span>｜已有<span class="num" id="wifeHasCriticalShow">--</span>｜缺口<span class="num" id="wifeGapCritical">--</span></div>
+  <div class="sub-item">寿险｜标准<span class="num" id="wifeStdLife">--</span>｜已有<span class="num" id="wifeHasLifeShow">--</span>｜缺口<span class="num" id="wifeGapLife">--</span></div>
+  <div class="sub-item">医疗｜标准<span class="num" id="wifeStdMed">--</span>｜已有<span class="num" id="wifeHasMedShow">--</span>｜缺口<span class="num" id="wifeGapMed">--</span></div>
+  <div class="sub-item">意外｜标准<span class="num" id="wifeStdAcc">--</span>｜已有<span class="num" id="wifeHasAccShow">--</span>｜缺口<span class="num" id="wifeGapAcc">--</span></div>
+
+  <div class="item"><b>子女保障（每人）</b></div>
+  <div class="sub-item">重疾｜标准<span class="num" id="kidStdCritical">--</span>｜已有<span class="num" id="kidHasCriticalShow">--</span>｜缺口<span class="num" id="kidGapCritical">--</span></div>
+  <div class="sub-item">医疗｜标准<span class="num" id="kidStdMed">100</span>｜已有<span class="num" id="kidHasMedShow">--</span>｜缺口<span class="num" id="kidGapMed">--</span></div>
+  <div class="sub-item">意外｜标准<span class="num" id="kidStdAcc">--</span>｜已有<span class="num" id="kidHasAccShow">--</span>｜缺口<span class="num" id="kidGapAcc">--</span></div>
+</div>
+
+<script>
+// 截图保存功能
+function savePageScreenshot(){
+  alert("正在生成截图，请稍等...");
+  html2canvas(document.getElementById("pageWrap"),{
+    scale: window.devicePixelRatio * 2,
+    useCORS: true
+  }).then(canvas => {
+    let link = document.createElement('a');
+    link.download = "家庭财务测算截图.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    alert("✅ 截图已保存到手机相册/下载目录");
+  });
+}
+
+const MED_STD_ADULT = 100;
+const MED_STD_KID = 100;
+const ACC_STD_ADULT_MULTIPLE = 5;
+const ACC_STD_KID_MULTIPLE = 2;
+const LIFE_MULTIPLE = 10;
+
+const studyConfig = {
+  gaokao:{name:'国内普通高考',yearFee:3,liveCost:3,years:4},
+  art:{name:'艺考特长',yearFee:8,liveCost:3,years:4},
+  private:{name:'民办/国际学校',yearFee:15,liveCost:3,years:6},
+  dse:{name:'香港DSE',yearFee:20,liveCost:8,years:7},
+  abroad:{name:'本科出国留学',yearFee:30,liveCost:15,years:4}
+};
+
+// 公用公式
+function getRealRate(yieldRate, inflaRate){
+  return (1 + yieldRate) / (1 + inflaRate) - 1;
+}
+// 普通年金现值反推年定投
+function annuityFromPV(pv, n, r){
+  if(n <= 0 || r <= 0) return {year:0, month:0};
+  let a = pv * r / (1 - Math.pow(1+r, -n));
+  return {year:a, month:a * 10000 / 12};
+}
+
+function getDivideMonth(age){
+  if(age <= 50) return 195;
+  if(age <= 55) return 170;
+  if(age <= 60) return 139;
+  return 101;
+}
+
+function autoCreateKidAll(){
+  let num = +document.getElementById('kidTotalNum').value||0;
+  let baseHtml = '';
+  let eduHtml = '';
+  for(let i=1;i<=num;i++){
+    baseHtml += `
+    <div class="member-block" style="margin-top:10px">
+      <div class="c-title">第${i}个子女 出生年月</div>
+      <div class="flex-row">
+        <input type="number" placeholder="出生年份" id="kid${i}BirthYear">
+        <input type="number" placeholder="出生月份" id="kid${i}BirthMonth">
+      </div>
+    </div>
+    `;
+    eduHtml += `
+    <div class="member-block" style="margin-top:10px">
+      <div class="c-title">第${i}个子女 教育规划</div>
+      <select id="kid${i}Path">
+        <option value="gaokao">国内普通高考</option>
+        <option value="art">艺考特长</option>
+        <option value="private">民办/国际学校</option>
+        <option value="dse">香港DSE</option>
+        <option value="abroad">本科出国留学</option>
+      </select>
+      <input type="number" placeholder="该子女已有教育金储备（万元）" id="kid${i}EduHas">
+    </div>
+    `;
+  }
+  document.getElementById('kidBaseContainer').innerHTML = baseHtml;
+  document.getElementById('kidEduContainer').innerHTML = eduHtml;
+}
+
+function getAgeByBirth(y,m){
+  let now = new Date();
+  let by = Number(y), bm = Number(m);
+  if(!by||!bm) return 0;
+  let age = now.getFullYear() - by;
+  if(now.getMonth()+1 < bm) age--;
+  return Math.max(0,age);
+}
+
+function calcRetireAge(birthYear, gender, workType){
+  let base = 60;
+  if(gender === 'female'){
+    if(workType === 'cadre') base = 55;
+    else base = 50;
+  }
+  let delay = birthYear >= 1960 ? (birthYear - 1960) * 2 : 0;
+  let totalMonth = base * 12 + delay;
+  let retireYear = birthYear + Math.floor(totalMonth / 12);
+  let retireMonth = (totalMonth % 12) + 1;
+  let retireAge = totalMonth / 12;
+  return {retireYear, retireMonth, retireAge};
+}
+
+function calcPension(currentAge, retireAge, payYear, viewYear, avgWage, payIdx, perAcc){
+  let RATE_PENSION_ACC = 0.03;
+  payYear = Number(payYear) || 0;
+  viewYear = Number(viewYear) || 0;
+  avgWage = Number(avgWage) || 0;
+  payIdx = Number(payIdx) || 0;
+  perAcc = Number(perAcc) || 0;
+  currentAge = Number(currentAge) || 0;
+  retireAge = Number(retireAge) || 60;
+
+  if(payYear <= 0 || avgWage <= 0 || payIdx <= 0){
+    return {totalPayYear:'参数不全', perAccTotal:'0', pension:0};
+  }
+
+  let futurePayYear = Math.max(0, retireAge - currentAge);
+  let totalPayYear = payYear + futurePayYear + viewYear;
+
+  let perAccTotal = perAcc;
+  let annualPay = avgWage * payIdx * 0.08;
+  for(let i=0;i<futurePayYear;i++){
+    perAccTotal = (perAccTotal + annualPay) * (1 + RATE_PENSION_ACC);
+  }
+
+  let base = avgWage * (1 + payIdx) / 2 * totalPayYear * 0.01;
+  let personal = perAccTotal / getDivideMonth(retireAge);
+  let transition = avgWage * payIdx * viewYear * 0.013;
+  let monthPension = Math.round(base + personal + transition);
+
+  return {
+    totalPayYear: totalPayYear.toFixed(1),
+    perAccTotal: Math.round(perAccTotal).toLocaleString(),
+    pension: monthPension
+  };
+}
+
+function getPenParam(){
+  let year = parseFloat(document.getElementById('penInvestYear').value) || 10;
+  let rate = parseFloat(document.getElementById('penYieldRate').value) || 3;
+  let infla = parseFloat(document.getElementById('penInflationRate').value) || 3;
+  return {
+    investYear: Math.max(1,year),
+    yieldRate: rate / 100,
+    inflationRate: infla / 100
+  };
+}
+
+function getEduParam(){
+  let year = parseFloat(document.getElementById('eduInvestYear').value) || 10;
+  let rate = parseFloat(document.getElementById('eduYieldRate').value) || 3;
+  let infla = parseFloat(document.getElementById('eduInflationRate').value) || 3;
+  return {
+    investYear: Math.max(1,year),
+    yieldRate: rate / 100,
+    inflationRate: infla / 100
+  };
+}
+
+function calcRetireAndPension(){
+  let manBy = Number(document.getElementById('manBirthYear').value) || 0;
+  let manBm = Number(document.getElementById('manBirthMonth').value) || 0;
+  let manAge = getAgeByBirth(manBy, manBm);
+  let manWorkType = document.getElementById('manWorkType').value;
+  let manPayYear = document.getElementById('manPayYear').value;
+  let manViewYear = document.getElementById('manViewYear').value;
+  let manAvgWage = document.getElementById('manAvgWage').value;
+  let manPayIdx = document.getElementById('manPayIdx').value;
+  let manPerAcc = document.getElementById('manPerAcc').value;
+  let manRet = calcRetireAge(manBy, 'male', manWorkType);
+  let manRes = calcPension(manAge, manRet.retireAge, manPayYear, manViewYear, manAvgWage, manPayIdx, manPerAcc);
+  let manToRetire = Math.max(0, manRet.retireAge - manAge);
+
+  let wifeBy = Number(document.getElementById('wifeBirthYear').value) || 0;
+  let wifeBm = Number(document.getElementById('wifeBirthMonth').value) || 0;
+  let wifeAge = getAgeByBirth(wifeBy, wifeBm);
+  let wifeWorkType = document.getElementById('wifeWorkType').value;
+  let wifePayYear = document.getElementById('wifePayYear').value;
+  let wifeViewYear = document.getElementById('wifeViewYear').value;
+  let wifeAvgWage = document.getElementById('wifeAvgWage').value;
+  let wifePayIdx = document.getElementById('wifePayIdx').value;
+  let wifePerAcc = document.getElementById('wifePerAcc').value;
+  let wifeRet = calcRetireAge(wifeBy, 'female', wifeWorkType);
+  let wifeRes = calcPension(wifeAge, wifeRet.retireAge, wifePayYear, wifeViewYear, wifeAvgWage, wifePayIdx, wifePerAcc);
+  let wifeToRetire = Math.max(0, wifeRet.retireAge - wifeAge);
+
+  document.getElementById('manRetireRes').innerText = manBy>0 ? `${manRet.retireYear}年${manRet.retireMonth}月` : '--';
+  document.getElementById('manRetireAgeTxt').innerText = manBy>0 ? manRet.retireAge.toFixed(1) : '--';
+  document.getElementById('manCurrAgeTxt').innerText = manAge || '--';
+  document.getElementById('manToRetireYear').innerText = manToRetire;
+  document.getElementById('manPensionRes').innerText = manRes.pension || 0;
+
+  document.getElementById('wifeRetireRes').innerText = wifeBy>0 ? `${wifeRet.retireYear}年${wifeRet.retireMonth}月` : '--';
+  document.getElementById('wifeRetireAgeTxt').innerText = wifeBy>0 ? wifeRet.retireAge.toFixed(1) : '--';
+  document.getElementById('wifeCurrAgeTxt').innerText = wifeAge || '--';
+  document.getElementById('wifeToRetireYear').innerText = wifeToRetire;
+  document.getElementById('wifePensionRes').innerText = wifeRes.pension || 0;
+}
+
+// ========== 已彻底校准：教育金 终值固定18岁 ==========
+function calcEduOnly(){
+  let set = getEduParam();
+  let num = +document.getElementById('kidTotalNum').value||0;
+  let totalFVNeed = 0;
+  let totalFVHas = 0;
+  let html = '';
+  let sumT = 0;
+
+  for(let i=1;i<=num;i++){
+    let y = +document.getElementById(`kid${i}BirthYear`).value;
+    let m = +document.getElementById(`kid${i}BirthMonth`).value;
+    let age = getAgeByBirth(y,m);
+    let T = Math.max(0, 18 - age);
+    sumT += T;
+    let path = document.getElementById(`kid${i}Path`).value;
+    let hasNow = +document.getElementById(`kid${i}EduHas`).value||0;
+    let cfg = studyConfig[path];
+
+    // 当前总教育成本
+    let nowTotal = (cfg.yearFee + cfg.liveCost) * cfg.years;
+    // 通胀到18岁终值
+    let fvNeed = nowTotal * Math.pow(1 + set.inflationRate, T);
+    // 已有储备按收益率复利到18岁
+    let fvHas = hasNow * Math.pow(1 + set.yieldRate, T);
+
+    totalFVNeed += fvNeed;
+    totalFVHas += fvHas;
+    html += `<div class="item">第${i}个子女：${age}岁｜距18岁${T}年｜${cfg.name}｜18岁需求${fvNeed.toFixed(2)}万｜已有终值${fvHas.toFixed(2)}万</div>`;
+  }
+
+  let fvGap = Math.max(0, totalFVNeed - totalFVHas);
+  let avgT = num > 0 ? sumT / num : 10;
+
+  // 真实折现率 折现回现在 = 一次性投入
+  let realD = getRealRate(set.yieldRate, set.inflationRate);
+  let pvOneTime = fvGap / Math.pow(1 + realD, avgT);
+
+  // 年金算年缴、月缴
+  let ann = annuityFromPV(pvOneTime, set.investYear, set.yieldRate);
+
+  document.getElementById('kidEduResult').innerHTML = html;
+  document.getElementById('eduNeedTotal').innerText = totalFVNeed.toFixed(2);
+  document.getElementById('eduHasTotal').innerText = totalFVHas.toFixed(2);
+  document.getElementById('eduGapTotal').innerText = fvGap.toFixed(2);
+
+  document.getElementById('eduOneTime').innerText = pvOneTime.toFixed(2);
+  document.getElementById('eduYearInv').innerText = ann.year.toFixed(2);
+  document.getElementById('eduMonthInv').innerText = Math.round(ann.month);
+}
+
+// ========== 已彻底校准：养老金 终值固定退休时点 ==========
+function calcPensionOnly(){
+  let set = getPenParam();
+  let inflaRate = set.inflationRate;
+  let yieldRate = set.yieldRate;
+
+  let manTargetNow = +document.getElementById('manTargetPensionMonth').value||0;
+  let wifeTargetNow = +document.getElementById('wifeTargetPensionMonth').value||0;
+
+  // 距退休年限（正确取值）
+  let manT = Number(document.getElementById('manToRetireYear').innerText) || 0;
+  let wifeT = Number(document.getElementById('wifeToRetireYear').innerText) || 0;
+  let avgTRet = (manT + wifeT) / 2;
+
+  let manSoc = Number(document.getElementById('manPensionRes').innerText) || 0;
+  let wifeSoc = Number(document.getElementById('wifePensionRes').innerText) || 0;
+
+  // 1. 当下目标月生活费 通胀复利到【退休时点】终值
+  let manTargetFV = Math.round(manTargetNow * Math.pow(1 + inflaRate, manT));
+  let wifeTargetFV = Math.round(wifeTargetNow * Math.pow(1 + inflaRate, wifeT));
+
+  // 2. 退休后每月缺口
+  let manMonthGap = Math.max(0, manTargetFV - manSoc);
+  let wifeMonthGap = Math.max(0, wifeTargetFV - wifeSoc);
+  let totalMonthGap = manMonthGap + wifeMonthGap;
+
+  // 3. 领到85岁，计算【退休时点】所需总本金
+  let manRetAge = parseFloat(document.getElementById('manRetireAgeTxt').innerText) || 60;
+  let wifeRetAge = parseFloat(document.getElementById('wifeRetireAgeTxt').innerText) || 55;
+  let manLive = Math.max(1, 85 - manRetAge);
+  let wifeLive = Math.max(1, 85 - wifeRetAge);
+  let avgLive = (manLive + wifeLive) / 2;
+
+  // 退休时点总需求本金 万元
+  let fvNeedTotal = totalMonthGap * 12 * avgLive / 10000;
+
+  // 已有养老储备
+  let manHas = +document.getElementById('manHasPension').value||0;
+  let wifeHas = +document.getElementById('wifeHasPension').value||0;
+  let totalHas = manHas + wifeHas;
+
+  // 退休时点缺口
+  let fvGap = Math.max(0, fvNeedTotal - totalHas);
+
+  // 4. 退休时点缺口 折现回现在 = 一次性投入现值
+  let realD = getRealRate(yieldRate, inflaRate);
+  let pvOneTime = fvGap / Math.pow(1 + realD, avgTRet);
+
+  // 5. 年金反推 年缴、月缴
+  let ann = annuityFromPV(pvOneTime, set.investYear, yieldRate);
+
+  // 回填显示
+  document.getElementById('manTargetEndVal').innerText = manTargetFV;
+  document.getElementById('wifeTargetEndVal').innerText = wifeTargetFV;
+  document.getElementById('manSocVal').innerText = manSoc;
+  document.getElementById('wifeSocVal').innerText = wifeSoc;
+  document.getElementById('manMonthGap').innerText = manMonthGap;
+  document.getElementById('wifeMonthGap').innerText = wifeMonthGap;
+  document.getElementById('needMonthPension').innerText = totalMonthGap;
+
+  document.getElementById('penNeedTotal').innerText = fvNeedTotal.toFixed(2);
+  document.getElementById('penHasTotal').innerText = totalHas.toFixed(2);
+  document.getElementById('penGapTotal').innerText = fvGap.toFixed(2);
+
+  document.getElementById('penOneTime').innerText = pvOneTime.toFixed(2);
+  document.getElementById('penYearInv').innerText = ann.year.toFixed(2);
+  document.getElementById('penMonthInv').innerText = Math.round(ann.month);
+}
+
+function calcFinanceOnly(){
+  let manIncome = +document.getElementById('manIncome').value||0;
+  let wifeIncome = +document.getElementById('wifeIncome').value||0;
+  let familyTotalIncome = manIncome + wifeIncome;
+  let manRatio = familyTotalIncome > 0 ? manIncome / familyTotalIncome : 0.5;
+  let wifeRatio = familyTotalIncome > 0 ? wifeIncome / familyTotalIncome : 0.5;
+
+  let incSalary = +document.getElementById('incSalary').value||0;
+  let incBiz = +document.getElementById('incBiz').value||0;
+  let incInvest = +document.getElementById('incInvest').value||0;
+  let incRent = +document.getElementById('incRent').value||0;
+  let incOther = +document.getElementById('incOther').value||0;
+  let allInc = incSalary + incBiz + incInvest + incRent + incOther;
+
+  let costLiveDaily = +document.getElementById('costLiveDaily').value||0;
+  let costHouseLoan = +document.getElementById('costHouseLoan').value||0;
+  let costCarLoan = +document.getElementById('costCarLoan').value||0;
+  let costEdu = +document.getElementById('costEdu').value||0;
+  let costParent = +document.getElementById('costParent').value||0;
+  let costOther = +document.getElementById('costOther').value||0;
+  let allCost = costLiveDaily+costHouseLoan+costCarLoan+costEdu+costParent+costOther;
+  let freeCash = allInc - allCost;
+
+  let assetCash = +document.getElementById('assetCash').value||0;
+  let assetFund = +document.getElementById('assetFund').value||0;
+  let assetHouse = +document.getElementById('assetHouse').value||0;
+  let assetBiz = +document.getElementById('assetBiz').value||0;
+  let assetOther = +document.getElementById('assetOther').value||0;
+  let allAsset = assetCash+assetFund+assetHouse+assetBiz+assetOther;
+
+  let debtHouse = +document.getElementById('debtHouse').value||0;
+  let debtCar = +document.getElementById('debtCar').value||0;
+  let debtBiz = +document.getElementById('debtBiz').value||0;
+  let debtOther = +document.getElementById('debtOther').value||0;
+  let allDebt = debtHouse+debtCar+debtBiz+debtOther;
+  let netAsset = allAsset - allDebt;
+
+  document.getElementById('res_allInc').innerText = allInc.toFixed(2);
+  document.getElementById('res_allCost').innerText = allCost.toFixed(2);
+  document.getElementById('res_freeCash').innerText = freeCash.toFixed(2);
+  document.getElementById('res_allAsset').innerText = allAsset.toFixed(2);
+  document.getElementById('res_allDebt').innerText = allDebt.toFixed(2);
+  document.getElementById('res_netAsset').innerText = netAsset.toFixed(2);
+
+  // 重疾险
+  let ci_total = familyTotalIncome * 5;
+  let manStdCritical = Math.max(ci_total * manRatio, 50);
+  let wifeStdCritical = Math.max(ci_total * wifeRatio, 50);
+  let kidStdCritical = 50;
+
+  // 寿险
+  let life_total = Math.max(familyTotalIncome * 10, allDebt);
+  let manStdLife = Math.max(life_total * manRatio, 100);
+  let wifeStdLife = Math.max(life_total * wifeRatio, 100);
+
+  let manStdAcc = manIncome * ACC_STD_ADULT_MULTIPLE;
+  let wifeStdAcc = wifeIncome * ACC_STD_ADULT_MULTIPLE;
+  let kidStdAcc = 20;
+
+  // 父亲
+  document.getElementById('manStdCritical').innerText = manStdCritical.toFixed(2);
+  document.getElementById('manHasCriticalShow').innerText = document.getElementById('manHasCritical').value || 0;
+  document.getElementById('manGapCritical').innerText = Math.max(0, manStdCritical - (+document.getElementById('manHasCritical').value||0)).toFixed(2);
+
+  document.getElementById('manStdLife').innerText = manStdLife.toFixed(2);
+  document.getElementById('manHasLifeShow').innerText = document.getElementById('manHasLife').value || 0;
+  document.getElementById('manGapLife').innerText = Math.max(0, manStdLife - (+document.getElementById('manHasLife').value||0)).toFixed(2);
+
+  document.getElementById('manStdMed').innerText = MED_STD_ADULT;
+  document.getElementById('manHasMedShow').innerText = document.getElementById('manHasMed').value || 0;
+  document.getElementById('manGapMed').innerText = Math.max(0, MED_STD_ADULT - (+document.getElementById('manHasMed').value||0)).toFixed(2);
+
+  document.getElementById('manStdAcc').innerText = manStdAcc.toFixed(2);
+  document.getElementById('manHasAccShow').innerText = document.getElementById('manHasAcc').value || 0;
+  document.getElementById('manGapAcc').innerText = Math.max(0, manStdAcc - (+document.getElementById('manHasAcc').value||0)).toFixed(2);
+
+  // 母亲
+  document.getElementById('wifeStdCritical').innerText = wifeStdCritical.toFixed(2);
+  document.getElementById('wifeHasCriticalShow').innerText = document.getElementById('wifeHasCritical').value || 0;
+  document.getElementById('wifeGapCritical').innerText = Math.max(0, wifeStdCritical - (+document.getElementById('wifeHasCritical').value||0)).toFixed(2);
+
+  document.getElementById('wifeStdLife').innerText = wifeStdLife.toFixed(2);
+  document.getElementById('wifeHasLifeShow').innerText = document.getElementById('wifeHasLife').value || 0;
+  document.getElementById('wifeGapLife').innerText = Math.max(0, wifeStdLife - (+document.getElementById('wifeHasLife').value||0)).toFixed(2);
+
+  document.getElementById('wifeStdMed').innerText = MED_STD_ADULT;
+  document.getElementById('wifeHasMedShow').innerText = document.getElementById('wifeHasMed').value || 0;
+  document.getElementById('wifeGapMed').innerText = Math.max(0, MED_STD_ADULT - (+document.getElementById('wifeHasMed').value||0)).toFixed(2);
+
+  document.getElementById('wifeStdAcc').innerText = wifeStdAcc.toFixed(2);
+  document.getElementById('wifeHasAccShow').innerText = document.getElementById('wifeHasAcc').value || 0;
+  document.getElementById('wifeGapAcc').innerText = Math.max(0, wifeStdAcc - (+document.getElementById('wifeHasAcc').value||0)).toFixed(2);
+
+  // 子女
+  document.getElementById('kidStdCritical').innerText = kidStdCritical.toFixed(2);
+  document.getElementById('kidHasCriticalShow').innerText = document.getElementById('kidHasCritical').value || 0;
+  document.getElementById('kidGapCritical').innerText = Math.max(0, kidStdCritical - (+document.getElementById('kidHasCritical').value||0)).toFixed(2);
+
+  document.getElementById('kidStdMed').innerText = MED_STD_KID;
+  document.getElementById('kidHasMedShow').innerText = document.getElementById('kidHasMed').value || 0;
+  document.getElementById('kidGapMed').innerText = Math.max(0, MED_STD_KID - (+document.getElementById('kidHasMed').value||0)).toFixed(2);
+
+  document.getElementById('kidStdAcc').innerText = kidStdAcc.toFixed(2);
+  document.getElementById('kidHasAccShow').innerText = document.getElementById('kidHasAcc').value || 0;
+  document.getElementById('kidGapAcc').innerText = Math.max(0, kidStdAcc - (+document.getElementById('kidHasAcc').value||0)).toFixed(2);
+}
+</script>
+
+</body>
+</html>
